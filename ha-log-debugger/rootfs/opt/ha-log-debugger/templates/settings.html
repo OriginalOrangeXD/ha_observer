@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - HA Log Debugger{% endblock %}
+
+{% block content %}
+<div class="settings-page">
+    <div class="breadcrumb">
+        <a href="{{ ingress_path }}">Dashboard</a> &raquo; Settings
+    </div>
+
+    <h1>Settings</h1>
+
+    <section class="section">
+        <h2>API Configuration</h2>
+        <div class="setting-item">
+            <div class="setting-info">
+                <h3>Anthropic API Status</h3>
+                {% if api_configured %}
+                <p class="status-good">API key is configured</p>
+                {% else %}
+                <p class="status-bad">API key not configured</p>
+                {% endif %}
+            </div>
+            <div class="setting-action">
+                <p class="text-muted">
+                    Configure your Anthropic API key in the Home Assistant addon configuration.
+                    <br>Go to Settings &rarr; Add-ons &rarr; HA Log Debugger &rarr; Configuration
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>Current Configuration</h2>
+        <table class="table">
+            <tr>
+                <td><strong>Auto Collect Interval</strong></td>
+                <td>{{ auto_collect_interval }} seconds</td>
+            </tr>
+            <tr>
+                <td><strong>Default Log Lines</strong></td>
+                <td>{{ log_lines_to_fetch }} lines</td>
+            </tr>
+        </table>
+        <p class="text-muted">
+            These settings can be changed in the addon configuration within Home Assistant.
+        </p>
+    </section>
+
+    <section class="section">
+        <h2>About</h2>
+        <p>
+            <strong>HA Log Debugger</strong> helps you debug Home Assistant addon issues using AI-powered analysis.
+        </p>
+        <h3>How it works:</h3>
+        <ol>
+            <li>Browse your installed addons and view their logs</li>
+            <li>When you encounter an issue, create a debug request</li>
+            <li>Review the logs and approve sending them to Claude for analysis</li>
+            <li>Receive AI-powered debugging suggestions and fixes</li>
+        </ol>
+        <h3>Privacy Note:</h3>
+        <p class="text-muted">
+            When you approve a debug request, the addon logs are sent to Anthropic's API for analysis.
+            No data is sent without your explicit approval. Logs are not stored on external servers
+            beyond what's needed for the API call.
+        </p>
+    </section>
+
+    <section class="section">
+        <h2>Getting an API Key</h2>
+        <ol>
+            <li>Visit <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></li>
+            <li>Create an account or sign in</li>
+            <li>Navigate to API Keys</li>
+            <li>Create a new API key</li>
+            <li>Add the key to this addon's configuration</li>
+        </ol>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+#!/usr/bin/with-contenv bashio
+# ==============================================================================
+# Start the HA Log Debugger service
+# ==============================================================================
+
+bashio::log.info "Starting HA Log Debugger..."
+
+# Export configuration as environment variables
+export ANTHROPIC_API_KEY=$(bashio::config 'anthropic_api_key')
+export AUTO_COLLECT_INTERVAL=$(bashio::config 'auto_collect_interval')
+export LOG_LINES_TO_FETCH=$(bashio::config 'log_lines_to_fetch')
+export DEBUG_MODE=$(bashio::config 'debug_mode')
+export SUPERVISOR_TOKEN="${SUPERVISOR_TOKEN}"
+export INGRESS_PATH="${SUPERVISOR_INGRESS_ENTRY:-/api/hassio_ingress/}"
+
+# Get monitored addons as JSON array
+export MONITORED_ADDONS=$(bashio::config 'monitored_addons')
+
+cd /opt/ha-log-debugger
+
+# Activate virtual environment
+source /opt/venv/bin/activate
+
+# Start the application with gunicorn
+exec gunicorn \
+    --bind 0.0.0.0:8099 \
+    --workers 1 \
+    --threads 2 \
+    --timeout 120 \
+    --access-logfile - \
+    --error-logfile - \
+    "app:create_app()"

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}{{ addon.name }} Logs - HA Log Debugger{% endblock %}
+
+{% block content %}
+<div class="addon-detail">
+    <div class="breadcrumb">
+        <a href="{{ ingress_path }}">Dashboard</a> &raquo; {{ addon.name }}
+    </div>
+
+    <div class="addon-header">
+        <h1>{{ addon.name }}</h1>
+        <span class="badge badge-{{ addon.state }}">{{ addon.state }}</span>
+    </div>
+
+    <div class="addon-info">
+        <p><strong>Version:</strong> {{ addon.version }}
+            {% if addon.version != addon.version_latest %}
+            <span class="text-warning">(Latest: {{ addon.version_latest }})</span>
+            {% endif %}
+        </p>
+        <p><strong>Slug:</strong> {{ addon.slug }}</p>
+        {% if addon.description %}
+        <p><strong>Description:</strong> {{ addon.description }}</p>
+        {% endif %}
+    </div>
+
+    <!-- Debug Request Form -->
+    <section class="section">
+        <h2>Request AI Debug Analysis</h2>
+        <form id="debug-request-form" class="form">
+            <input type="hidden" name="addon_slug" value="{{ addon.slug }}">
+
+            <div class="form-group">
+                <label for="error_description">What issue are you experiencing?</label>
+                <textarea id="error_description" name="error_description" rows="3"
+                    placeholder="Describe the problem you're seeing..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="context">Additional Context (optional)</label>
+                <textarea id="context" name="context" rows="2"
+                    placeholder="Any additional information that might help (recent changes, expected behavior, etc.)"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="lines">Log lines to include</label>
+                <select id="lines" name="lines">
+                    <option value="100">Last 100 lines</option>
+                    <option value="250">Last 250 lines</option>
+                    <option value="500" selected>Last 500 lines</option>
+                    <option value="1000">Last 1000 lines</option>
+                    <option value="2000">Last 2000 lines</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Create Debug Request
+            </button>
+            <p class="text-muted"><small>This will create a request that requires your approval before sending to Claude.</small></p>
+        </form>
+    </section>
+
+    <!-- Log Viewer -->
+    <section class="section">
+        <div class="log-header">
+            <h2>Addon Logs</h2>
+            <div class="log-controls">
+                <select id="log-lines-select" onchange="refreshLogs()">
+                    <option value="100" {% if lines == 100 %}selected{% endif %}>100 lines</option>
+                    <option value="250" {% if lines == 250 %}selected{% endif %}>250 lines</option>
+                    <option value="500" {% if lines == 500 %}selected{% endif %}>500 lines</option>
+                    <option value="1000" {% if lines == 1000 %}selected{% endif %}>1000 lines</option>
+                </select>
+                <button onclick="refreshLogs()" class="btn btn-secondary btn-small">Refresh</button>
+            </div>
+        </div>
+        <div class="log-viewer">
+            <pre id="log-content">{{ logs }}</pre>
+        </div>
+    </section>
+</div>
+
+<script>
+const addonSlug = "{{ addon.slug }}";
+const ingressPath = "{{ ingress_path }}";
+
+document.getElementById('debug-request-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const form = e.target;
+    const submitBtn = form.querySelector('button[type="submit"]');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Creating...';
+
+    const data = {
+        addon_slug: form.addon_slug.value,
+        error_description: form.error_description.value,
+        context: form.context.value,
+        lines: parseInt(form.lines.value)
+    };
+
+    try {
+        const response = await fetch(`${ingressPath}api/debug-request`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            window.location.href = `${ingressPath}request/${result.request_id}`;
+        } else {
+            alert('Error: ' + (result.error || 'Unknown error'));
+        }
+    } catch (err) {
+        alert('Error creating request: ' + err.message);
+    } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Create Debug Request';
+    }
+});
+
+function refreshLogs() {
+    const lines = document.getElementById('log-lines-select').value;
+    window.location.href = `${ingressPath}addon/${addonSlug}?lines=${lines}`;
+}
+</script>
+{% endblock %}

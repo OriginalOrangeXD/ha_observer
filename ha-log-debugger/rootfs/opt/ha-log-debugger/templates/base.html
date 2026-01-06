@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}HA Log Debugger{% endblock %}</title>
+    <link rel="stylesheet" href="{{ ingress_path }}static/css/style.css">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="{{ ingress_path }}">HA Log Debugger</a>
+        </div>
+        <div class="nav-links">
+            <a href="{{ ingress_path }}" class="nav-link">Dashboard</a>
+            <a href="{{ ingress_path }}settings" class="nav-link">Settings</a>
+        </div>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>HA Log Debugger - AI-Powered Home Assistant Debugging</p>
+    </footer>
+
+    <script src="{{ ingress_path }}static/js/main.js"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

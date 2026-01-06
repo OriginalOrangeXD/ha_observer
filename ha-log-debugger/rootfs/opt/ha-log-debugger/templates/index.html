@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - HA Log Debugger{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+    <h1>Log Debugger Dashboard</h1>
+
+    {% if not api_configured %}
+    <div class="alert alert-warning">
+        <strong>Warning:</strong> Anthropic API key not configured.
+        <a href="{{ ingress_path }}settings">Configure in addon settings</a> to enable AI debugging.
+    </div>
+    {% endif %}
+
+    <!-- Pending Requests Section -->
+    {% if pending_requests %}
+    <section class="section">
+        <h2>Pending Approval ({{ pending_requests|length }})</h2>
+        <div class="card-grid">
+            {% for request in pending_requests %}
+            <div class="card card-pending">
+                <div class="card-header">
+                    <h3>{{ request.addon_name }}</h3>
+                    <span class="badge badge-pending">Pending</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">Created: {{ request.created_at }}</p>
+                    {% if request.error_description %}
+                    <p><strong>Issue:</strong> {{ request.error_description[:100] }}{% if request.error_description|length > 100 %}...{% endif %}</p>
+                    {% endif %}
+                </div>
+                <div class="card-footer">
+                    <a href="{{ ingress_path }}request/{{ request.id }}" class="btn btn-primary">Review</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Available Addons Section -->
+    <section class="section">
+        <h2>Available Addons</h2>
+        {% if addons %}
+        <div class="card-grid">
+            {% for addon in addons %}
+            <div class="card">
+                <div class="card-header">
+                    <h3>{{ addon.name }}</h3>
+                    <span class="badge badge-{{ addon.state }}">{{ addon.state }}</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted">{{ addon.description[:100] }}{% if addon.description|length > 100 %}...{% endif %}</p>
+                    <p><small>Version: {{ addon.version }}</small></p>
+                </div>
+                <div class="card-footer">
+                    <a href="{{ ingress_path }}addon/{{ addon.slug }}" class="btn btn-secondary">View Logs</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">No addons found. Make sure this addon has Supervisor API access.</p>
+        {% endif %}
+    </section>
+
+    <!-- Recent Completed Requests -->
+    {% if completed_requests %}
+    <section class="section">
+        <h2>Recent Debug Sessions</h2>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Addon</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for request in completed_requests %}
+                <tr>
+                    <td>{{ request.addon_name }}</td>
+                    <td>
+                        <span class="badge badge-{{ request.status }}">{{ request.status }}</span>
+                    </td>
+                    <td>{{ request.updated_at }}</td>
+                    <td>
+                        <a href="{{ ingress_path }}request/{{ request.id }}" class="btn btn-small">View</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

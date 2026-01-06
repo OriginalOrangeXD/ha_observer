@@ -1,0 +1,41 @@
+name: "HA Log Debugger"
+description: "Monitor Home Assistant addon logs and send to Claude for AI-powered debugging with human approval"
+version: "1.0.0"
+slug: "ha-log-debugger"
+url: "https://github.com/OriginalOrangeXD/ha_observer"
+arch:
+  - amd64
+  - aarch64
+  - armhf
+  - armv7
+  - i386
+init: false
+homeassistant_api: true
+hassio_api: true
+hassio_role: manager
+ingress: true
+ingress_port: 8099
+ingress_stream: false
+panel_icon: mdi:bug-check
+panel_title: Log Debugger
+startup: application
+options:
+  anthropic_api_key: ""
+  auto_collect_interval: 300
+  log_lines_to_fetch: 500
+  monitored_addons: []
+  debug_mode: false
+schema:
+  anthropic_api_key: str
+  auto_collect_interval: int(60,3600)
+  log_lines_to_fetch: int(100,5000)
+  monitored_addons:
+    - str
+  debug_mode: bool
+map:
+  - share:rw
+  - ssl:ro
+ports:
+  8099/tcp: null
+ports_description:
+  8099/tcp: "Web UI (not needed when using Ingress)"
