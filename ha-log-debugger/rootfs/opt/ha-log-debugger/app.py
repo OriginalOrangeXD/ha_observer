@@ -32,7 +32,10 @@ def create_app():
     storage = DebugRequestStorage()
 
     # Get ingress path for URL generation
+    # Ensure ingress_path ends with a trailing slash if not empty
     ingress_path = os.environ.get('INGRESS_PATH', '')
+    if ingress_path and not ingress_path.endswith('/'):
+        ingress_path = ingress_path + '/'
 
     @app.context_processor
     def inject_ingress_path():
