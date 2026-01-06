@@ -5,77 +5,122 @@
 {% block content %}
 <div class="settings-page">
     <div class="breadcrumb">
-        <a href="{{ ingress_path }}">Dashboard</a> &raquo; Settings
+        <a href="{{ ingress_path }}">Dashboard</a>
+        <span>/</span>
+        <span>Settings</span>
     </div>
 
-    <h1>Settings</h1>
+    <div class="page-header">
+        <h1>Settings</h1>
+        <p>Configure and manage your HA Log Debugger addon</p>
+    </div>
 
-    <section class="section">
-        <h2>API Configuration</h2>
-        <div class="setting-item">
-            <div class="setting-info">
-                <h3>Anthropic API Status</h3>
+    <div class="settings-grid">
+        <!-- API Configuration -->
+        <div class="setting-card">
+            <h3>
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/>
+                </svg>
+                API Configuration
+            </h3>
+            <div style="margin-bottom: 1rem;">
                 {% if api_configured %}
-                <p class="status-good">API key is configured</p>
+                <span class="status-indicator status-good">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                        <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                    </svg>
+                    API Key Configured
+                </span>
                 {% else %}
-                <p class="status-bad">API key not configured</p>
+                <span class="status-indicator status-bad">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                        <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
+                    </svg>
+                    API Key Not Configured
+                </span>
                 {% endif %}
             </div>
-            <div class="setting-action">
-                <p class="text-muted">
-                    Configure your Anthropic API key in the Home Assistant addon configuration.
-                    <br>Go to Settings &rarr; Add-ons &rarr; HA Log Debugger &rarr; Configuration
-                </p>
+            <p class="text-muted text-small">
+                Configure your Anthropic API key in the Home Assistant addon configuration.<br>
+                Go to <strong>Settings &rarr; Add-ons &rarr; HA Log Debugger &rarr; Configuration</strong>
+            </p>
+        </div>
+
+        <!-- Current Configuration -->
+        <div class="setting-card">
+            <h3>
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.06-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                </svg>
+                Current Configuration
+            </h3>
+            <table class="config-table">
+                <tr>
+                    <td>Auto Collect Interval</td>
+                    <td>{{ auto_collect_interval }} seconds</td>
+                </tr>
+                <tr>
+                    <td>Default Log Lines</td>
+                    <td>{{ log_lines_to_fetch }} lines</td>
+                </tr>
+            </table>
+            <p class="text-muted text-small" style="margin-top: 1rem;">
+                These settings can be changed in the addon configuration within Home Assistant.
+            </p>
+        </div>
+
+        <!-- About -->
+        <div class="setting-card">
+            <h3>
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
+                </svg>
+                About HA Log Debugger
+            </h3>
+            <p style="margin-bottom: 1rem;">
+                AI-powered debugging for Home Assistant addon issues using Claude.
+            </p>
+            <div class="info-box">
+                <p><strong>How it works:</strong></p>
+                <p>1. Browse your installed addons and view their logs</p>
+                <p>2. When you encounter an issue, create a debug request</p>
+                <p>3. Review the logs and approve sending them to Claude for analysis</p>
+                <p>4. Receive AI-powered debugging suggestions and fixes</p>
             </div>
         </div>
-    </section>
 
-    <section class="section">
-        <h2>Current Configuration</h2>
-        <table class="table">
-            <tr>
-                <td><strong>Auto Collect Interval</strong></td>
-                <td>{{ auto_collect_interval }} seconds</td>
-            </tr>
-            <tr>
-                <td><strong>Default Log Lines</strong></td>
-                <td>{{ log_lines_to_fetch }} lines</td>
-            </tr>
-        </table>
-        <p class="text-muted">
-            These settings can be changed in the addon configuration within Home Assistant.
-        </p>
-    </section>
+        <!-- Privacy Notice -->
+        <div class="setting-card">
+            <h3>
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/>
+                </svg>
+                Privacy Notice
+            </h3>
+            <p class="text-muted">
+                When you approve a debug request, the addon logs are sent to Anthropic's API for analysis.
+                No data is sent without your explicit approval. Logs are not stored on external servers
+                beyond what's needed for the API call.
+            </p>
+        </div>
 
-    <section class="section">
-        <h2>About</h2>
-        <p>
-            <strong>HA Log Debugger</strong> helps you debug Home Assistant addon issues using AI-powered analysis.
-        </p>
-        <h3>How it works:</h3>
-        <ol>
-            <li>Browse your installed addons and view their logs</li>
-            <li>When you encounter an issue, create a debug request</li>
-            <li>Review the logs and approve sending them to Claude for analysis</li>
-            <li>Receive AI-powered debugging suggestions and fixes</li>
-        </ol>
-        <h3>Privacy Note:</h3>
-        <p class="text-muted">
-            When you approve a debug request, the addon logs are sent to Anthropic's API for analysis.
-            No data is sent without your explicit approval. Logs are not stored on external servers
-            beyond what's needed for the API call.
-        </p>
-    </section>
-
-    <section class="section">
-        <h2>Getting an API Key</h2>
-        <ol>
-            <li>Visit <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></li>
-            <li>Create an account or sign in</li>
-            <li>Navigate to API Keys</li>
-            <li>Create a new API key</li>
-            <li>Add the key to this addon's configuration</li>
-        </ol>
-    </section>
+        <!-- Getting an API Key -->
+        <div class="setting-card">
+            <h3>
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12.65 10C11.83 7.67 9.61 6 7 6c-3.31 0-6 2.69-6 6s2.69 6 6 6c2.61 0 4.83-1.67 5.65-4H17v4h4v-4h2v-4H12.65zM7 14c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+                </svg>
+                Getting an API Key
+            </h3>
+            <div class="info-box">
+                <p>1. Visit <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a></p>
+                <p>2. Create an account or sign in</p>
+                <p>3. Navigate to API Keys</p>
+                <p>4. Create a new API key</p>
+                <p>5. Add the key to this addon's configuration</p>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}
